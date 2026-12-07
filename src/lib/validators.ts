@@ -53,6 +53,18 @@ export const transactionSchema = z.object({
 
 export const transactionIdSchema = z.string().uuid("Invalid transaction ID.");
 
+export const reviewFlagSchema = z.object({
+  flagId: z.string().uuid("Invalid flag ID."),
+  status: z.enum(["open", "reviewed", "dismissed"]),
+  reviewNote: z
+    .string()
+    .trim()
+    .max(500, "Review note must be 500 characters or less.")
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : null)),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateEmployeeInput = z.infer<typeof createEmployeeSchema>;
 export type TransactionInput = z.infer<typeof transactionSchema>;
+export type ReviewFlagInput = z.infer<typeof reviewFlagSchema>;
