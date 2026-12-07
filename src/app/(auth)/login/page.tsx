@@ -1,41 +1,6 @@
+import Image from "next/image";
 import { ShieldPlus } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
-
-function ShieldLockMark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 32 34"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        d="M16 2.2L4.5 6.8V15.4C4.5 22.8 9.4 29.4 16 31.6C22.6 29.4 27.5 22.8 27.5 15.4V6.8L16 2.2Z"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinejoin="round"
-      />
-      <rect
-        x="11"
-        y="14.8"
-        width="10"
-        height="8"
-        rx="1.6"
-        fill="currentColor"
-      />
-      <path
-        d="M13 14.8V12.4C13 10.74 14.34 9.4 16 9.4C17.66 9.4 19 10.74 19 12.4V14.8"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16 17.3C15.34 17.3 14.8 17.84 14.8 18.5C14.8 18.95 15.05 19.34 15.42 19.54L15.2 20.8H16.8L16.58 19.54C16.95 19.34 17.2 18.95 17.2 18.5C17.2 17.84 16.66 17.3 16 17.3Z"
-        fill="#0d0d0d"
-      />
-    </svg>
-  );
-}
 
 export default function LoginPage() {
   return (
@@ -128,11 +93,15 @@ export default function LoginPage() {
       {/* Left-aligned form column */}
       <div className="relative z-10 mx-auto w-full max-w-[1160px] md:pl-[6%]">
         <section className="w-full max-w-[368px]">
-          <div className="flex items-center gap-2.5 text-[#f0f0f0]">
-            <ShieldLockMark className="h-[26px] w-[26px] shrink-0" />
-            <span className="text-[15px] font-semibold tracking-tight">
-              LedgerLock
-            </span>
+          <div className="relative h-9 w-[148px] overflow-hidden">
+            <Image
+              src="/ledgerlock-logo.png"
+              alt="LedgerLock"
+              width={168}
+              height={168}
+              priority
+              className="pointer-events-none absolute -left-3 top-1/2 h-[168px] w-[168px] max-w-none -translate-y-[52%] select-none"
+            />
           </div>
 
           <div className="mt-5 h-px w-4 bg-[#3a3a3a]" />
