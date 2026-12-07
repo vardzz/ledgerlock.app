@@ -18,5 +18,41 @@ export const createEmployeeSchema = z.object({
     .max(72, "Password is too long."),
 });
 
+export const transactionSchema = z.object({
+  type: z.enum(["income", "expense"], {
+    message: "Select income or expense.",
+  }),
+  description: z
+    .string()
+    .trim()
+    .min(2, "Description must be at least 2 characters.")
+    .max(200, "Description must be 200 characters or less."),
+  amountPesos: z
+    .string()
+    .trim()
+    .regex(
+      /^\d+(\.\d{1,2})?$/,
+      "Enter a valid amount with up to 2 decimal places.",
+    )
+    .refine((val) => Number(val) > 0, "Amount must be greater than zero.")
+    .refine(
+      (val) => Number(val) <= 100_000_000,
+      "Amount exceeds maximum allowed limit.",
+    ),
+  category: z
+    .string()
+    .trim()
+    .max(60, "Category must be 60 characters or less.")
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : null)),
+  txDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date (YYYY-MM-DD)."),
+});
+
+export const transactionIdSchema = z.string().uuid("Invalid transaction ID.");
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateEmployeeInput = z.infer<typeof createEmployeeSchema>;
+export type TransactionInput = z.infer<typeof transactionSchema>;
