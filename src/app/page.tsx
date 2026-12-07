@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 
-export default async function HomePage() {
+async function HomeRedirect() {
   const profile = await getProfile();
 
   if (!profile) {
@@ -13,4 +14,13 @@ export default async function HomePage() {
   }
 
   redirect("/transactions");
+  return null;
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+      <HomeRedirect />
+    </Suspense>
+  );
 }

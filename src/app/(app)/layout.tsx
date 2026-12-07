@@ -1,12 +1,21 @@
+import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { requireUser } from "@/lib/auth";
 
-export default async function AppLayout({
+async function AuthenticatedApp({ children }: { children: React.ReactNode }) {
+  const profile = await requireUser();
+
+  return <AppShell profile={profile}>{children}</AppShell>;
+}
+
+export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await requireUser();
-
-  return <AppShell profile={profile}>{children}</AppShell>;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+      <AuthenticatedApp>{children}</AuthenticatedApp>
+    </Suspense>
+  );
 }
