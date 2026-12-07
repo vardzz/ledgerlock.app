@@ -44,3 +44,10 @@ export function todayManilaDate(): string {
     day: "2-digit",
   }).format(new Date());
 }
+
+/**
+ * Return an ISO timestamp representing N days ago from now.
+ */
+export function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+}

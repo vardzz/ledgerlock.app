@@ -7,6 +7,7 @@ import {
 } from "@/components/recent-activity-feed";
 import { describeAuditEntry } from "@/lib/audit";
 import { requireRole } from "@/lib/auth";
+import { daysAgoIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 function DashboardSkeleton() {
@@ -32,9 +33,7 @@ async function DashboardContent() {
   await requireRole("admin");
 
   const supabase = await createClient();
-  const sevenDaysAgoIso = new Date(
-    Date.now() - 7 * 24 * 60 * 60 * 1000,
-  ).toISOString();
+  const sevenDaysAgoIso = daysAgoIso(7);
 
   const [
     { data: activeTxs },
