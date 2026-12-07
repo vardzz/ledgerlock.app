@@ -189,6 +189,15 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      verify_audit_chain: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          intact: boolean;
+          total_entries: number;
+          broken_seq: number | null;
+          reason: string | null;
+        }[];
+      };
     };
     Enums: {
       audit_action: "create" | "update" | "delete";
