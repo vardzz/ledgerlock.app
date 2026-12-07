@@ -14,13 +14,13 @@ export function LoginForm() {
       <div className="space-y-1.5">
         <label
           htmlFor="email"
-          className="block text-xs font-medium text-muted"
+          className="block text-[11px] font-medium text-[#9a9a9a]"
         >
           Email
         </label>
         <div className="relative flex items-center">
           <Mail
-            className="pointer-events-none absolute left-3 h-4 w-4 text-muted"
+            className="pointer-events-none absolute left-3.5 h-[15px] w-[15px] text-[#7a7a7a]"
             strokeWidth={1.5}
           />
           <input
@@ -30,7 +30,7 @@ export function LoginForm() {
             autoComplete="email"
             required
             placeholder="you@company.com"
-            className="h-10 w-full rounded-[6px] border border-border bg-sunken pl-9.5 pr-3 text-sm text-text placeholder:text-faint transition-colors duration-150 focus:border-border-strong focus:outline-2 focus:outline-offset-2 focus:outline-border-strong"
+            className="h-10 w-full rounded-[6px] border border-[#262626] bg-[#141414] pl-10 pr-3.5 text-[13px] text-[#ededed] placeholder:text-[#5c5c5c] transition-colors duration-150 focus:border-[#3b3b3b] focus:outline-2 focus:outline-offset-2 focus:outline-[#3b3b3b]"
           />
         </div>
       </div>
@@ -38,13 +38,13 @@ export function LoginForm() {
       <div className="space-y-1.5">
         <label
           htmlFor="password"
-          className="block text-xs font-medium text-muted"
+          className="block text-[11px] font-medium text-[#9a9a9a]"
         >
           Password
         </label>
         <div className="relative flex items-center">
           <Lock
-            className="pointer-events-none absolute left-3 h-4 w-4 text-muted"
+            className="pointer-events-none absolute left-3.5 h-[15px] w-[15px] text-[#7a7a7a]"
             strokeWidth={1.5}
           />
           <input
@@ -54,7 +54,7 @@ export function LoginForm() {
             autoComplete="current-password"
             required
             placeholder="••••••••"
-            className="h-10 w-full rounded-[6px] border border-border bg-sunken pl-9.5 pr-3 text-sm text-text placeholder:text-faint transition-colors duration-150 focus:border-border-strong focus:outline-2 focus:outline-offset-2 focus:outline-border-strong"
+            className="h-10 w-full rounded-[6px] border border-[#262626] bg-[#141414] pl-10 pr-3.5 text-[13px] text-[#ededed] placeholder:text-[#7a7a7a] transition-colors duration-150 focus:border-[#3b3b3b] focus:outline-2 focus:outline-offset-2 focus:outline-[#3b3b3b]"
           />
         </div>
       </div>
@@ -68,14 +68,16 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-primary px-4 text-sm font-medium text-primary-text transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <span>{isPending ? "Signing in..." : "Sign in"}</span>
-        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-      </button>
+      <div className="pt-2">
+        <button
+          type="submit"
+          disabled={isPending}
+          className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-[#ededed] px-4 text-[13px] font-semibold text-[#141414] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b3b3b] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <span>{isPending ? "Signing in..." : "Sign in"}</span>
+          <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+        </button>
+      </div>
     </form>
   );
 }
