@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowRight, Lock, Mail } from "lucide-react";
 import { signIn, type AuthActionState } from "@/actions/auth";
 
 const initialState: AuthActionState = {};
@@ -18,15 +18,21 @@ export function LoginForm() {
         >
           Email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder="you@company.com"
-          className="h-9 w-full rounded-[6px] border border-border bg-input px-3 text-sm text-text placeholder:text-faint transition-colors duration-150 focus:border-border-strong focus:outline-2 focus:outline-offset-2 focus:outline-border-strong"
-        />
+        <div className="relative flex items-center">
+          <Mail
+            className="pointer-events-none absolute left-3 h-4 w-4 text-muted"
+            strokeWidth={1.5}
+          />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="you@company.com"
+            className="h-10 w-full rounded-[6px] border border-border bg-sunken pl-9.5 pr-3 text-sm text-text placeholder:text-faint transition-colors duration-150 focus:border-border-strong focus:outline-2 focus:outline-offset-2 focus:outline-border-strong"
+          />
+        </div>
       </div>
 
       <div className="space-y-1.5">
@@ -36,15 +42,21 @@ export function LoginForm() {
         >
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          placeholder="••••••••"
-          className="h-9 w-full rounded-[6px] border border-border bg-input px-3 text-sm text-text placeholder:text-faint transition-colors duration-150 focus:border-border-strong focus:outline-2 focus:outline-offset-2 focus:outline-border-strong"
-        />
+        <div className="relative flex items-center">
+          <Lock
+            className="pointer-events-none absolute left-3 h-4 w-4 text-muted"
+            strokeWidth={1.5}
+          />
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            placeholder="••••••••"
+            className="h-10 w-full rounded-[6px] border border-border bg-sunken pl-9.5 pr-3 text-sm text-text placeholder:text-faint transition-colors duration-150 focus:border-border-strong focus:outline-2 focus:outline-offset-2 focus:outline-border-strong"
+          />
+        </div>
       </div>
 
       <div aria-live="polite">
@@ -59,9 +71,10 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="h-9 w-full cursor-pointer rounded-[6px] bg-primary px-4 text-sm font-medium text-primary-text transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-primary px-4 text-sm font-medium text-primary-text transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isPending ? "Signing in..." : "Sign in"}
+        <span>{isPending ? "Signing in..." : "Sign in"}</span>
+        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
       </button>
     </form>
   );
