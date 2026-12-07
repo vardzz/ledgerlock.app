@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { toCentavos } from "@/lib/money";
+import { runDetectorForTransaction } from "@/lib/run-detector";
 import { createClient } from "@/lib/supabase/server";
 import { transactionIdSchema, transactionSchema } from "@/lib/validators";
 
@@ -32,20 +33,28 @@ export async function createTransaction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("transactions").insert({
-    type: parsed.data.type,
-    description: parsed.data.description,
-    amount: toCentavos(parsed.data.amountPesos),
-    category: parsed.data.category,
-    tx_date: parsed.data.txDate,
-    created_by: profile.id,
-  });
+  const { data: created, error } = await supabase
+    .from("transactions")
+    .insert({
+      type: parsed.data.type,
+      description: parsed.data.description,
+      amount: toCentavos(parsed.data.amountPesos),
+      category: parsed.data.category,
+      tx_date: parsed.data.txDate,
+      created_by: profile.id,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !created) {
     return { error: "Could not save transaction. Please try again." };
   }
 
+  await runDetectorForTransaction(created.id);
+
   revalidatePath("/transactions");
+  revalidatePath("/flags");
+  revalidatePath("/dashboard");
   return { success: true };
 }
 
@@ -111,8 +120,12 @@ export async function updateTransaction(
     return { error: "Could not update transaction. Please try again." };
   }
 
+  await runDetectorForTransaction(existing.id);
+
   revalidatePath("/transactions");
   revalidatePath(`/transactions/${existing.id}`);
+  revalidatePath("/flags");
+  revalidatePath("/dashboard");
   return { success: true };
 }
 
@@ -159,7 +172,11 @@ export async function softDeleteTransaction(
     return { error: "Could not delete transaction. Please try again." };
   }
 
+  await runDetectorForTransaction(existing.id);
+
   revalidatePath("/transactions");
   revalidatePath(`/transactions/${existing.id}`);
+  revalidatePath("/flags");
+  revalidatePath("/dashboard");
   return { success: true };
 }
