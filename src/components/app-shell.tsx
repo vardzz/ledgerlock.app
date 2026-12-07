@@ -80,7 +80,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-header px-4 md:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-header px-4 md:px-6 print:hidden">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -129,7 +129,7 @@ export function AppShell({
       </header>
 
       <div className="flex flex-1">
-        <aside className="hidden w-[220px] shrink-0 border-r border-border bg-bg md:block">
+        <aside className="hidden w-[220px] shrink-0 border-r border-border bg-bg md:block print:hidden">
           {navList}
         </aside>
 

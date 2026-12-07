@@ -65,3 +65,23 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --bg-header: #ffffff;
+    --surface-sunken: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #f5f5f5;
+    --border: #d4d4d4;
+    --text: #000000;
+    --text-muted: #404040;
+    --text-faint: #525252;
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
