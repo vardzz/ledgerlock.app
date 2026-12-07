@@ -1,26 +1,112 @@
+import { Suspense } from "react";
+import {
+  TransactionsView,
+  type TransactionRow,
+} from "@/components/transactions-view";
 import { requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 
-export default async function TransactionsPage() {
-  const profile = await requireUser();
+type SearchParams = {
+  q?: string;
+  type?: string;
+  date?: string;
+};
+
+function TransactionsSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">
+          <div className="h-9 w-60 animate-pulse rounded-[6px] bg-raised" />
+          <div className="h-9 w-28 animate-pulse rounded-[6px] bg-raised" />
+          <div className="h-9 w-36 animate-pulse rounded-[6px] bg-raised" />
+        </div>
+        <div className="h-9 w-36 animate-pulse rounded-[6px] bg-raised" />
+      </div>
+      <div className="space-y-2 rounded-[10px] border border-border bg-surface p-4">
+        {Array.from({ length: 5 }).map((_, idx) => (
+          <div key={idx} className="h-10 w-full animate-pulse rounded-[6px] bg-raised" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+async function TransactionsContent({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<SearchParams>;
+}) {
+  const [profile, params, supabase] = await Promise.all([
+    requireUser(),
+    searchParamsPromise,
+    createClient(),
+  ]);
+
+  const q = params.q?.trim() ?? "";
+  const type = params.type === "income" || params.type === "expense" ? params.type : "";
+  const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : "";
+
+  let query = supabase
+    .from("transactions")
+    .select(
+      "*, creator:profiles!transactions_created_by_fkey(full_name)",
+    )
+    .order("tx_date", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (type) {
+    query = query.eq("type", type);
+  }
+  if (date) {
+    query = query.eq("tx_date", date);
+  }
+  if (q) {
+    query = query.or(`description.ilike.%${q}%,category.ilike.%${q}%`);
+  }
+
+  const { data } = await query;
+
+  const rows: TransactionRow[] = (data ?? []).map((item) => {
+    const creator = item.creator as { full_name: string } | null;
+    const { creator: _ignored, ...tx } = item;
+    void _ignored;
+    return {
+      ...tx,
+      creator_name: creator?.full_name ?? "Unknown",
+    };
+  });
 
   return (
+    <TransactionsView
+      transactions={rows}
+      profile={profile}
+      initialQuery={q}
+      initialType={type}
+      initialDate={date}
+    />
+  );
+}
+
+export default function TransactionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold leading-tight text-text">
-            Transactions
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Signed in as {profile.full_name} ({profile.role}).
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-semibold leading-tight text-text">
+          Transactions
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          Every add, edit, and soft delete is preserved in the audit trail.
+        </p>
       </div>
 
-      <section className="rounded-[10px] border border-border bg-surface p-6">
-        <p className="text-sm text-muted">
-          Transaction ledger and add/edit controls will be implemented in Phase 2.
-        </p>
-      </section>
+      <Suspense fallback={<TransactionsSkeleton />}>
+        <TransactionsContent searchParamsPromise={searchParams} />
+      </Suspense>
     </div>
   );
 }
