@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,7 +12,6 @@ import {
   Menu,
   ReceiptText,
   ScrollText,
-  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
@@ -98,10 +98,17 @@ export function AppShell({
 
           <Link
             href={profile.role === "admin" ? "/dashboard" : "/transactions"}
-            className="flex items-center gap-2 text-sm font-semibold text-text"
+            aria-label="LedgerLock home"
+            className="relative block h-8 w-[128px] overflow-hidden"
           >
-            <ShieldCheck className="h-5 w-5 text-text" strokeWidth={1.5} />
-            <span>LedgerLock</span>
+            <Image
+              src="/ledgerlock-logo.png"
+              alt="LedgerLock"
+              width={144}
+              height={144}
+              priority
+              className="pointer-events-none absolute -left-2.5 top-1/2 h-[144px] w-[144px] max-w-none -translate-y-[52%] select-none"
+            />
           </Link>
 
           <span className="hidden text-muted md:inline">/</span>
