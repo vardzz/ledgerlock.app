@@ -1,0 +1,155 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  FileBarChart,
+  Flag,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ReceiptText,
+  ScrollText,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
+import { signOut } from "@/actions/auth";
+import type { Profile } from "@/types/database";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  adminOnly?: boolean;
+};
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
+  { href: "/transactions", label: "Transactions", icon: ReceiptText },
+  { href: "/audit", label: "Audit trail", icon: ScrollText, adminOnly: true },
+  { href: "/flags", label: "Flags", icon: Flag, adminOnly: true },
+  { href: "/reports", label: "Reports", icon: FileBarChart, adminOnly: true },
+  { href: "/users", label: "Users", icon: Users, adminOnly: true },
+];
+
+export function AppShell({
+  profile,
+  children,
+}: {
+  profile: Profile;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const visibleItems = NAV_ITEMS.filter(
+    (item) => !item.adminOnly || profile.role === "admin",
+  );
+
+  const currentTitle =
+    visibleItems.find((item) => pathname.startsWith(item.href))?.label ??
+    "LedgerLock";
+
+  const navList = (
+    <nav aria-label="Primary" className="flex flex-col gap-1 p-3">
+      {visibleItems.map((item) => {
+        const Icon = item.icon;
+        const active =
+          pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setMobileOpen(false)}
+            className={`flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong ${
+              active
+                ? "bg-button font-medium text-text"
+                : "text-muted hover:bg-raised hover:text-text"
+            }`}
+          >
+            <Icon className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <div className="flex min-h-screen flex-col bg-bg text-text">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-header px-4 md:px-6">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-button text-text md:hidden"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
+            )}
+          </button>
+
+          <Link
+            href={profile.role === "admin" ? "/dashboard" : "/transactions"}
+            className="flex items-center gap-2 text-sm font-semibold text-text"
+          >
+            <ShieldCheck className="h-5 w-5 text-text" strokeWidth={1.5} />
+            <span>LedgerLock</span>
+          </Link>
+
+          <span className="hidden text-muted md:inline">/</span>
+          <span className="hidden text-sm text-muted md:inline">
+            {currentTitle}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden text-right sm:block">
+            <p className="text-sm leading-tight text-text">{profile.full_name}</p>
+            <p className="text-xs capitalize text-muted">{profile.role}</p>
+          </div>
+          <form action={signOut}>
+            <button
+              type="submit"
+              aria-label="Sign out"
+              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[6px] bg-button px-3 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.5} />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <div className="flex flex-1">
+        <aside className="hidden w-[220px] shrink-0 border-r border-border bg-bg md:block">
+          {navList}
+        </aside>
+
+        {mobileOpen ? (
+          <div className="fixed inset-0 z-40 flex md:hidden">
+            <div
+              className="fixed inset-0 bg-black/60"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+            <aside className="relative z-50 w-[220px] border-r border-border bg-bg pt-2">
+              {navList}
+            </aside>
+          </div>
+        ) : null}
+
+        <main className="min-w-0 flex-1 p-4 md:p-6">
+          <div className="mx-auto max-w-[1200px]">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}
