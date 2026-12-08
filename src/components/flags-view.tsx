@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Flag as FlagIcon, RefreshCw } from "lucide-react";
 import { rescanFlags } from "@/actions/flags";
 import { FlagCard, type FlagCardData } from "@/components/flag-card";
+import { useToast } from "@/components/toast-provider";
 import type { FlagStatus } from "@/types/database";
 
 const TABS: Array<{ status: FlagStatus; label: string }> = [
@@ -14,8 +15,8 @@ const TABS: Array<{ status: FlagStatus; label: string }> = [
 
 export function FlagsView({ flags }: { flags: FlagCardData[] }) {
   const [activeTab, setActiveTab] = useState<FlagStatus>("open");
-  const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [isScanning, startTransition] = useTransition();
+  const { showToast } = useToast();
 
   const counts: Record<FlagStatus, number> = {
     open: flags.filter((f) => f.status === "open").length,
@@ -26,16 +27,15 @@ export function FlagsView({ flags }: { flags: FlagCardData[] }) {
   const visibleFlags = flags.filter((f) => f.status === activeTab);
 
   function handleRescan() {
-    setScanMessage(null);
     startTransition(async () => {
       const res = await rescanFlags();
       if (res.error) {
-        setScanMessage(res.error);
+        showToast(res.error, "error");
       } else {
-        setScanMessage(
-          `Scanned ${res.scanned} audit entries · ${res.createdFlags} new ${
+        showToast(
+          `Scanned ${res.scanned} entries · ${res.createdFlags} new ${
             res.createdFlags === 1 ? "flag" : "flags"
-          } created.`,
+          } found`,
         );
       }
     });
@@ -58,7 +58,7 @@ export function FlagsView({ flags }: { flags: FlagCardData[] }) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.status)}
-                className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] px-3 text-xs font-medium transition-colors duration-150 ${
+                className={`flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-xs font-medium transition-colors duration-150 ${
                   selected
                     ? "bg-button text-text"
                     : "text-muted hover:text-text"
@@ -77,7 +77,9 @@ export function FlagsView({ flags }: { flags: FlagCardData[] }) {
           type="button"
           onClick={handleRescan}
           disabled={isScanning}
-          className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[6px] bg-button px-3.5 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50"
+          aria-busy={isScanning}
+          title="Scan all audit entries for missed flags"
+          className="flex h-10 items-center gap-1.5 rounded-[6px] bg-button px-3.5 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised md:h-9"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${isScanning ? "animate-spin" : ""}`}
@@ -87,21 +89,13 @@ export function FlagsView({ flags }: { flags: FlagCardData[] }) {
         </button>
       </div>
 
-      {scanMessage ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-[6px] border border-border bg-surface px-3 py-2 text-xs text-muted"
-        >
-          {scanMessage}
-        </p>
-      ) : null}
-
       {visibleFlags.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-[10px] border border-border bg-surface px-6 py-12 text-center">
           <FlagIcon className="mb-3 h-6 w-6 text-muted" strokeWidth={1.5} />
           <p className="text-sm text-muted">
-            No {activeTab} flags to display.
+            {activeTab === "open"
+              ? "No open flags right now. Everything looks normal."
+              : `No ${activeTab} flags to display.`}
           </p>
         </div>
       ) : (
