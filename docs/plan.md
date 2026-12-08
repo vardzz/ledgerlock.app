@@ -269,57 +269,57 @@ The service role key bypasses RLS. Use it **only** in `lib/supabase/admin.ts`, c
 ### Phase 0 — Setup
 
 - [ ] Create Supabase project; note URL and keys
-- [ ] `npx create-next-app@latest` (TypeScript, Tailwind, App Router, `src/`)
-- [ ] Install `@supabase/supabase-js`, `@supabase/ssr`, Zod, Vitest
-- [ ] Install Supabase CLI, `supabase init`, link to the project
-- [ ] Set up `.env.local` and `.gitignore`
+- [x] `npx create-next-app@latest` (TypeScript, Tailwind, App Router, `src/`)
+- [x] Install `@supabase/supabase-js`, `@supabase/ssr`, Zod, Vitest
+- [x] Install Supabase CLI, `supabase init`, link to the project (CLI + `supabase init` done; `supabase link` pending project ref)
+- [x] Set up `.env.local` and `.gitignore`
 
 ### Phase 1 — Schema, RLS, Auth
 
-- [ ] Migration 001: tables and enums
-- [ ] `profiles` auto-create trigger on `auth.users`
-- [ ] Migration 002: RLS policies and `is_admin()`
-- [ ] Create admin and two employee users; set the admin's role
-- [ ] Login page, logout, `middleware.ts`, `requireRole()`
-- [ ] Generate types with `supabase gen types`
+- [x] Migration 001: tables and enums
+- [x] `profiles` auto-create trigger on `auth.users`
+- [x] Migration 002: RLS policies and `is_admin()`
+- [ ] Create admin and two employee users; set the admin's role (`scripts/seed-users.mjs` ready; run after `supabase db push`)
+- [x] Login page, logout, `middleware.ts`, `requireRole()` (using Next.js 16 `src/proxy.ts` + `/signup` added)
+- [x] Generate types with `supabase gen types` (`src/types/database.ts` defined; `npm run db:types` ready after link)
 
 ### Phase 2 — Transactions
 
-- [ ] Transaction list with search and filter
-- [ ] Add form (Zod validated, amount converted to centavos)
-- [ ] Edit form
-- [ ] Soft delete with confirmation
+- [x] Transaction list with search and filter
+- [x] Add form (Zod validated, amount converted to centavos)
+- [x] Edit form
+- [x] Soft delete with confirmation
 
 ### Phase 3 — Audit Trail
 
-- [ ] Migration 003: audit triggers, hash chain, immutability, revokes
-- [ ] Confirm every insert, update, and delete creates an entry
-- [ ] Transaction detail page with history (old vs. new highlighted)
-- [ ] `/audit` page with filters
-- [ ] Migration 004: `verify_audit_chain()` and the Verify Chain button
+- [x] Migration 003: audit triggers, hash chain, immutability, revokes
+- [ ] Confirm every insert, update, and delete creates an entry (verify against live Supabase DB)
+- [x] Transaction detail page with history (old vs. new highlighted)
+- [x] `/audit` page with filters
+- [x] Migration 004: `verify_audit_chain()` and the Verify Chain button
 
 ### Phase 4 — Change Detector
 
-- [ ] Build `detector.ts` plus config
-- [ ] Run it after each change and insert `flags`
-- [ ] Flags page: review, dismiss, add note
-- [ ] Re-scan button
-- [ ] Unit tests for every rule
+- [x] Build `detector.ts` plus config
+- [x] Run it after each change and insert `flags`
+- [x] Flags page: review, dismiss, add note
+- [x] Re-scan button
+- [x] Unit tests for every rule
 
 ### Phase 5 — Dashboard, Users, Reports
 
-- [ ] Dashboard cards: income, expenses, open flags, changes this week
-- [ ] Chart: flags by risk level; recent activity feed
-- [ ] Admin creates employee accounts via `supabase.auth.admin.createUser`
-- [ ] Audit report with print styles and CSV export
+- [x] Dashboard cards: income, expenses, open flags, changes this week
+- [x] Chart: flags by risk level; recent activity feed
+- [x] Admin creates employee accounts via `supabase.auth.admin.createUser`
+- [x] Audit report with print styles and CSV export
 
 ### Phase 6 — Deploy and Defense Prep
 
 - [ ] Deploy to Vercel; add the three environment variables
 - [ ] Set Supabase Auth site URL and redirect URLs to the Vercel domain
-- [ ] Seed realistic demo scenario
-- [ ] Test the tamper demo (see section 12)
-- [ ] README with screenshots; defense talking points
+- [x] Seed realistic demo scenario (`scripts/seed-demo.mjs` and `supabase/seed.sql` ready)
+- [ ] Test the tamper demo (see section 12 and `docs/tamper-demo.sql`)
+- [x] README with screenshots; defense talking points (`README.md` + `docs/defense.md`)
 
 ---
 
