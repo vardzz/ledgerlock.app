@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { DashboardStats } from "@/components/dashboard-stats";
+import { ErrorState } from "@/components/error-state";
 import { FlagsRiskChart } from "@/components/flags-risk-chart";
 import {
   RecentActivityFeed,
@@ -36,10 +39,10 @@ async function DashboardContent() {
   const sevenDaysAgoIso = daysAgoIso(7);
 
   const [
-    { data: activeTxs },
-    { data: flags },
-    { count: weekChangesCount },
-    { data: recentLogs },
+    { data: activeTxs, error: txError },
+    { data: flags, error: flagsError },
+    { count: weekChangesCount, error: countError },
+    { data: recentLogs, error: logsError },
     { data: profiles },
   ] = await Promise.all([
     supabase
@@ -58,6 +61,15 @@ async function DashboardContent() {
       .limit(8),
     supabase.from("profiles").select("id, full_name"),
   ]);
+
+  if (txError || flagsError || countError || logsError) {
+    return (
+      <ErrorState
+        title="Could not load dashboard"
+        message="We couldn't fetch the latest totals and activity. Please try again."
+      />
+    );
+  }
 
   let totalIncomeCentavos = 0;
   let totalExpensesCentavos = 0;
@@ -102,6 +114,33 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-6">
+      {openFlagsCount > 0 ? (
+        <section
+          role="status"
+          className="tint-risk-medium-12 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-4 py-3"
+        >
+          <div className="flex items-center gap-2.5 text-sm text-text">
+            <AlertTriangle
+              className="h-4 w-4 shrink-0 text-risk-medium"
+              strokeWidth={1.5}
+            />
+            <span>
+              <strong className="font-semibold font-mono tabular-nums">
+                {openFlagsCount}
+              </strong>{" "}
+              {openFlagsCount === 1 ? "item needs" : "items need"} your review.
+            </span>
+          </div>
+          <Link
+            href="/flags"
+            className="flex h-10 items-center gap-1.5 rounded-[6px] bg-button px-3.5 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised md:h-9"
+          >
+            <span>Review flags</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </Link>
+        </section>
+      ) : null}
+
       <DashboardStats
         totalIncomeCentavos={totalIncomeCentavos}
         totalExpensesCentavos={totalExpensesCentavos}
@@ -125,7 +164,7 @@ export default function DashboardPage() {
           Dashboard
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Financial totals, open review flags, and recent audit activity.
+          See if anything needs your attention, alongside totals and recent changes.
         </p>
       </div>
 
