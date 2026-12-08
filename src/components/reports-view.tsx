@@ -12,6 +12,24 @@ export type ReportSummary = {
   openFlagsCount: number;
 };
 
+const ACTION_BADGE: Record<
+  string,
+  { label: string; className: string }
+> = {
+  create: {
+    label: "Created",
+    className: "border-border bg-surface text-text",
+  },
+  update: {
+    label: "Edited",
+    className: "border-border bg-surface text-muted",
+  },
+  delete: {
+    label: "Deleted",
+    className: "border-risk-high/30 bg-risk-high/12 text-risk-high",
+  },
+};
+
 export function ReportsView({
   rows,
   summary,
@@ -157,19 +175,27 @@ export function ReportsView({
             <tbody>
               {rows.map((row) => {
                 const sign = row.type === "income" ? "+" : "−";
+                const badge = ACTION_BADGE[row.action] ?? {
+                  label: row.action,
+                  className: "border-border bg-surface text-muted",
+                };
                 return (
                   <tr
                     key={row.seq}
-                    className="h-11 border-b border-border last:border-b-0"
+                    className="h-11 border-b border-border last:border-b-0 transition-colors duration-150 hover:bg-raised"
                   >
-                    <td className="whitespace-nowrap px-4 font-mono text-xs tabular-nums text-muted">
+                    <td className="whitespace-nowrap px-4 font-mono text-[13px] tabular-nums text-muted">
                       #{row.seq}
                     </td>
                     <td className="whitespace-nowrap px-4 text-xs text-muted">
                       {row.createdAt}
                     </td>
-                    <td className="whitespace-nowrap px-4 capitalize text-muted">
-                      {row.action}
+                    <td className="whitespace-nowrap px-4">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2 py-1 text-xs leading-none ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-4 text-text">
                       {row.actorName}
