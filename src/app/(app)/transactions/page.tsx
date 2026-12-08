@@ -1,15 +1,24 @@
 import { Suspense } from "react";
+import { ErrorState } from "@/components/error-state";
 import {
   TransactionsView,
   type TransactionRow,
 } from "@/components/transactions-view";
 import { requireUser } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import type { RiskLevel } from "@/types/database";
 
 type SearchParams = {
   q?: string;
   type?: string;
   date?: string;
+};
+
+const RISK_PRIORITY: Record<RiskLevel, number> = {
+  high: 3,
+  medium: 2,
+  low: 1,
 };
 
 function TransactionsSkeleton() {
@@ -70,7 +79,34 @@ async function TransactionsContent({
     }
   }
 
-  const { data } = await query;
+  const { data, error } = await query;
+
+  if (error) {
+    return (
+      <ErrorState
+        title="Could not load transactions"
+        message="We couldn't fetch your transaction list. Please try again."
+      />
+    );
+  }
+
+  const txIds = (data ?? []).map((tx) => tx.id);
+  const flagRiskMap = new Map<string, RiskLevel>();
+  if (txIds.length > 0 && profile.role === "admin") {
+    const admin = createAdminClient();
+    const { data: openFlags } = await admin
+      .from("flags")
+      .select("transaction_id, risk")
+      .in("transaction_id", txIds)
+      .eq("status", "open");
+
+    for (const f of openFlags ?? []) {
+      const prev = flagRiskMap.get(f.transaction_id);
+      if (!prev || RISK_PRIORITY[f.risk] > RISK_PRIORITY[prev]) {
+        flagRiskMap.set(f.transaction_id, f.risk);
+      }
+    }
+  }
 
   const rows: TransactionRow[] = (data ?? []).map((item) => {
     const creator = item.creator as { full_name: string } | null;
@@ -79,6 +115,7 @@ async function TransactionsContent({
     return {
       ...tx,
       creator_name: creator?.full_name ?? "Unknown",
+      flag_risk: flagRiskMap.get(tx.id) ?? null,
     };
   });
 
@@ -105,7 +142,7 @@ export default function TransactionsPage({
           Transactions
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Every add, edit, and soft delete is preserved in the audit trail.
+          Record money coming in or going out. Every change stays in the history.
         </p>
       </div>
 
