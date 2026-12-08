@@ -94,7 +94,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text">
+    <div className="flex h-screen flex-col overflow-hidden bg-bg text-text print:h-auto print:overflow-visible">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-header px-4 md:px-6 print:hidden">
         <div className="flex items-center gap-3">
           <button
@@ -164,8 +164,8 @@ export function AppShell({
         </div>
       </header>
 
-      <div className="flex flex-1">
-        <aside className="hidden w-[220px] shrink-0 border-r border-border bg-bg md:block print:hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden print:overflow-visible">
+        <aside className="hidden w-[220px] shrink-0 overflow-y-auto border-r border-border bg-bg md:block print:hidden">
           {navList}
         </aside>
 
@@ -182,7 +182,7 @@ export function AppShell({
           </div>
         ) : null}
 
-        <main className="min-w-0 flex-1 p-4 md:p-6">
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible">
           <div className="mx-auto max-w-[1200px]">{children}</div>
         </main>
       </div>
