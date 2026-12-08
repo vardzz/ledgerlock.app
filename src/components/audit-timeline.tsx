@@ -2,14 +2,25 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronRight, Copy, ScrollText } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Info,
+  ScrollText,
+  ShieldAlert,
+} from "lucide-react";
 import { AuditDiffView } from "@/components/audit-diff-view";
+import { useToast } from "@/components/toast-provider";
 import { describeAuditEntry } from "@/lib/audit";
 import { formatManilaDateTime } from "@/lib/dates";
-import type { AuditAction, AuditLog } from "@/types/database";
+import type { AuditAction, AuditLog, RiskLevel } from "@/types/database";
 
 export type AuditEntryRow = AuditLog & {
   actor_name: string;
+  flag_risk?: RiskLevel | null;
 };
 
 const ACTION_BADGE: Record<
@@ -22,11 +33,35 @@ const ACTION_BADGE: Record<
   },
   update: {
     label: "Edited",
-    className: "border-border bg-surface text-muted",
+    className: "border-border-strong bg-surface text-text",
   },
   delete: {
     label: "Deleted",
-    className: "border-risk-high/30 bg-risk-high/12 text-risk-high",
+    className: "tint-risk-high-12 border text-risk-high",
+  },
+};
+
+const FLAG_STYLES: Record<
+  RiskLevel,
+  { rowTint: string; badge: string; label: string; Icon: typeof ShieldAlert }
+> = {
+  high: {
+    rowTint: "tint-risk-high-8",
+    badge: "tint-risk-high-12 border text-risk-high",
+    label: "Flagged · High",
+    Icon: ShieldAlert,
+  },
+  medium: {
+    rowTint: "tint-risk-medium-8",
+    badge: "tint-risk-medium-12 border text-risk-medium",
+    label: "Flagged · Medium",
+    Icon: AlertTriangle,
+  },
+  low: {
+    rowTint: "tint-risk-low-8",
+    badge: "tint-risk-low-12 border text-risk-low",
+    label: "Flagged · Low",
+    Icon: Info,
   },
 };
 
@@ -39,6 +74,7 @@ export function AuditTimeline({
   showTransactionLink?: boolean;
   defaultExpandedSeq?: number;
 }) {
+  const { showToast } = useToast();
   const [expandedSeqs, setExpandedSeqs] = useState<Set<number>>(() =>
     defaultExpandedSeq !== undefined ? new Set([defaultExpandedSeq]) : new Set(),
   );
@@ -60,9 +96,13 @@ export function AuditTimeline({
     try {
       await navigator.clipboard.writeText(hash);
       setCopiedSeq(seq);
-      setTimeout(() => setCopiedSeq((current) => (current === seq ? null : current)), 2000);
+      showToast(`Copied hash for entry #${seq}`);
+      setTimeout(
+        () => setCopiedSeq((current) => (current === seq ? null : current)),
+        2000,
+      );
     } catch {
-      // Clipboard API unavailable
+      showToast("Could not copy hash", "error");
     }
   }
 
@@ -70,7 +110,7 @@ export function AuditTimeline({
     return (
       <div className="flex flex-col items-center justify-center rounded-[10px] border border-border bg-surface px-6 py-12 text-center">
         <ScrollText className="mb-3 h-6 w-6 text-muted" strokeWidth={1.5} />
-        <p className="text-sm text-muted">No audit entries recorded yet.</p>
+        <p className="text-sm text-muted">No changes recorded yet.</p>
       </div>
     );
   }
@@ -81,6 +121,10 @@ export function AuditTimeline({
         {entries.map((entry) => {
           const isExpanded = expandedSeqs.has(entry.seq);
           const badge = ACTION_BADGE[entry.action];
+          const flagStyle = entry.flag_risk
+            ? FLAG_STYLES[entry.flag_risk]
+            : null;
+          const FlagIcon = flagStyle?.Icon;
           const sentence = describeAuditEntry(
             entry.action,
             entry.actor_name,
@@ -89,12 +133,18 @@ export function AuditTimeline({
           );
 
           return (
-            <li key={entry.seq} className="transition-colors duration-150">
+            <li
+              key={entry.seq}
+              className={`transition-colors duration-150 ${
+                flagStyle ? flagStyle.rowTint : ""
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => toggleRow(entry.seq)}
                 aria-expanded={isExpanded}
-                className="flex w-full cursor-pointer items-start justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-raised"
+                title={isExpanded ? "Hide technical details" : "Show before & after details"}
+                className="flex w-full items-start justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-raised"
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="mt-0.5 shrink-0 text-muted">
@@ -115,6 +165,14 @@ export function AuditTimeline({
                       >
                         {badge.label}
                       </span>
+                      {flagStyle && FlagIcon ? (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs leading-none ${flagStyle.badge}`}
+                        >
+                          <FlagIcon className="h-3 w-3" strokeWidth={1.5} />
+                          <span>{flagStyle.label}</span>
+                        </span>
+                      ) : null}
                       <span className="text-sm text-text">{sentence}</span>
                     </div>
                     <p className="text-xs text-muted">
@@ -143,7 +201,8 @@ export function AuditTimeline({
                         type="button"
                         onClick={() => handleCopyHash(entry.seq, entry.hash)}
                         aria-label={`Copy full hash for entry #${entry.seq}`}
-                        className="flex h-7 cursor-pointer items-center gap-1 rounded-[6px] bg-button px-2 text-xs text-muted transition-colors duration-150 hover:bg-raised hover:text-text"
+                        title="Copy full SHA-256 hash"
+                        className="flex h-9 items-center gap-1 rounded-[6px] bg-button px-2.5 text-xs text-muted transition-colors duration-150 hover:bg-raised hover:text-text md:h-7"
                       >
                         {copiedSeq === entry.seq ? (
                           <>

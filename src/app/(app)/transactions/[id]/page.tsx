@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { AuditTimeline, type AuditEntryRow } from "@/components/audit-timeline";
+import { TransactionDetailActions } from "@/components/transaction-detail-actions";
 import { requireUser } from "@/lib/auth";
 import { formatManilaDateTime, formatTxDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { transactionIdSchema } from "@/lib/validators";
+import type { RiskLevel } from "@/types/database";
 
 function DetailSkeleton() {
   return (
@@ -24,7 +26,7 @@ async function TransactionDetailContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [, { id }, supabase] = await Promise.all([
+  const [profile, { id }, supabase] = await Promise.all([
     requireUser(),
     paramsPromise,
     createClient(),
@@ -47,11 +49,19 @@ async function TransactionDetailContent({
   }
 
   const admin = createAdminClient();
-  const { data: logs } = await admin
-    .from("audit_logs")
-    .select("*")
-    .eq("transaction_id", id)
-    .order("seq", { ascending: false });
+  const [{ data: logs }, { data: flags }] = await Promise.all([
+    admin
+      .from("audit_logs")
+      .select("*")
+      .eq("transaction_id", id)
+      .order("seq", { ascending: false }),
+    profile.role === "admin"
+      ? admin
+          .from("flags")
+          .select("audit_seq, risk, status")
+          .eq("transaction_id", id)
+      : Promise.resolve({ data: [] as Array<{ audit_seq: number; risk: RiskLevel; status: string }> }),
+  ]);
 
   const userIds = Array.from(new Set((logs ?? []).map((l) => l.user_id)));
   const profileMap = new Map<string, string>();
@@ -65,17 +75,54 @@ async function TransactionDetailContent({
     }
   }
 
+  const flagBySeq = new Map<number, RiskLevel>();
+  let openFlagCount = 0;
+  for (const f of flags ?? []) {
+    flagBySeq.set(f.audit_seq, f.risk);
+    if (f.status === "open") openFlagCount += 1;
+  }
+
   const entries: AuditEntryRow[] = (logs ?? []).map((log) => ({
     ...log,
     actor_name: profileMap.get(log.user_id) ?? "Unknown user",
+    flag_risk: flagBySeq.get(log.seq) ?? null,
   }));
 
   const creator = tx.creator as { full_name: string } | null;
   const updater = tx.updater as { full_name: string } | null;
   const sign = tx.type === "income" ? "+" : "−";
+  const canModify =
+    !tx.is_deleted &&
+    (profile.role === "admin" || tx.created_by === profile.id);
 
   return (
     <div className="space-y-6">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted">
+        <Link href="/transactions" className="hover:text-text hover:underline">
+          Transactions
+        </Link>
+        <span>/</span>
+        <span className="truncate text-text">{tx.description}</span>
+      </nav>
+
+      {profile.role === "admin" && openFlagCount > 0 ? (
+        <div className="tint-risk-medium-12 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-4 py-3">
+          <p className="flex items-center gap-2 text-sm text-text">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-risk-medium" strokeWidth={1.5} />
+            <span>
+              This transaction has {openFlagCount} open{" "}
+              {openFlagCount === 1 ? "flag" : "flags"} that needs review.
+            </span>
+          </p>
+          <Link
+            href="/flags"
+            className="flex h-9 items-center rounded-[6px] bg-button px-3 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised"
+          >
+            Go to Flags
+          </Link>
+        </div>
+      ) : null}
+
       <section className="rounded-[10px] border border-border bg-surface p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
@@ -84,7 +131,7 @@ async function TransactionDetailContent({
                 {tx.description}
               </h1>
               {tx.is_deleted ? (
-                <span className="inline-flex items-center rounded-full border border-risk-high/30 bg-risk-high/12 px-2 py-1 text-xs leading-none text-risk-high">
+                <span className="tint-risk-high-12 inline-flex items-center rounded-full border px-2 py-1 text-xs leading-none text-risk-high">
                   Deleted
                 </span>
               ) : (
@@ -96,12 +143,15 @@ async function TransactionDetailContent({
             <p className="font-mono text-xs text-muted">ID: {tx.id}</p>
           </div>
 
-          <div className="text-right">
-            <p className="font-mono text-2xl font-semibold tabular-nums text-text">
-              {sign}
-              {formatPeso(tx.amount)}
-            </p>
-            <p className="mt-1 text-xs text-muted">Version {tx.version}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="text-right">
+              <p className="font-mono text-2xl font-semibold tabular-nums text-text">
+                {sign}
+                {formatPeso(tx.amount)}
+              </p>
+              <p className="mt-1 text-xs text-muted">Version {tx.version}</p>
+            </div>
+            <TransactionDetailActions transaction={tx} canModify={canModify} />
           </div>
         </div>
 
@@ -151,7 +201,7 @@ export default function TransactionDetailPage({
     <div className="space-y-4">
       <Link
         href="/transactions"
-        className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors duration-150 hover:text-text"
+        className="inline-flex h-9 items-center gap-1.5 text-sm text-muted transition-colors duration-150 hover:text-text"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
         <span>Back to transactions</span>
