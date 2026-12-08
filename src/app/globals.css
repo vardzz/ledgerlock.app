@@ -50,10 +50,106 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.5;
+  cursor: default;
+}
+
+/* Global cursor and accessibility focus rules */
+button,
+a[href],
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+summary,
+select,
+label[for],
+[data-clickable="true"] {
+  cursor: pointer;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="date"],
+textarea {
+  cursor: text;
+}
+
+button:disabled,
+[aria-disabled="true"],
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed !important;
+  opacity: 0.5;
+}
+
+button[aria-busy="true"],
+[aria-busy="true"] {
+  cursor: wait !important;
+}
+
+button:focus-visible,
+a[href]:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="menuitem"]:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[data-clickable="true"]:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Reusable semantic shading levels (8% row, 12% badge/alert, 18% hover/selected, 30% border) */
+.tint-risk-low-8 {
+  background-color: color-mix(in srgb, var(--risk-low) 8%, transparent);
+}
+.tint-risk-low-12 {
+  background-color: color-mix(in srgb, var(--risk-low) 12%, transparent);
+  border-color: color-mix(in srgb, var(--risk-low) 30%, transparent);
+}
+.tint-risk-low-18 {
+  background-color: color-mix(in srgb, var(--risk-low) 18%, transparent);
+}
+
+.tint-risk-medium-8 {
+  background-color: color-mix(in srgb, var(--risk-medium) 8%, transparent);
+}
+.tint-risk-medium-12 {
+  background-color: color-mix(in srgb, var(--risk-medium) 12%, transparent);
+  border-color: color-mix(in srgb, var(--risk-medium) 30%, transparent);
+}
+.tint-risk-medium-18 {
+  background-color: color-mix(in srgb, var(--risk-medium) 18%, transparent);
+}
+
+.tint-risk-high-8 {
+  background-color: color-mix(in srgb, var(--risk-high) 8%, transparent);
+}
+.tint-risk-high-12 {
+  background-color: color-mix(in srgb, var(--risk-high) 12%, transparent);
+  border-color: color-mix(in srgb, var(--risk-high) 30%, transparent);
+}
+.tint-risk-high-18 {
+  background-color: color-mix(in srgb, var(--risk-high) 18%, transparent);
+}
+
+.tint-success-8 {
+  background-color: color-mix(in srgb, var(--success) 8%, transparent);
+}
+.tint-success-12 {
+  background-color: color-mix(in srgb, var(--success) 12%, transparent);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+}
+.tint-success-18 {
+  background-color: color-mix(in srgb, var(--success) 18%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,6 +170,7 @@ body {
     --surface: #ffffff;
     --surface-raised: #f5f5f5;
     --border: #d4d4d4;
+    --border-strong: #737373;
     --text: #000000;
     --text-muted: #404040;
     --text-faint: #525252;
@@ -83,5 +180,19 @@ body {
   body {
     background: #ffffff !important;
     color: #000000 !important;
+  }
+
+  /* Convert semantic tints to crisp bordered indicators on white paper */
+  .tint-risk-low-8,
+  .tint-risk-medium-8,
+  .tint-risk-high-8,
+  .tint-success-8,
+  .tint-risk-low-12,
+  .tint-risk-medium-12,
+  .tint-risk-high-12,
+  .tint-success-12 {
+    background-color: transparent !important;
+    color: #000000 !important;
+    border-color: #404040 !important;
   }
 }
