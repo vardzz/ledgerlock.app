@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ErrorState } from "@/components/error-state";
 import { UsersView } from "@/components/users-view";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -22,10 +23,19 @@ async function UsersContent() {
   await requireRole("admin");
 
   const supabase = await createClient();
-  const { data: profiles } = await supabase
+  const { data: profiles, error } = await supabase
     .from("profiles")
     .select("*")
     .order("created_at", { ascending: false });
+
+  if (error) {
+    return (
+      <ErrorState
+        title="Could not load users"
+        message="We couldn't fetch the user accounts list. Please try again."
+      />
+    );
+  }
 
   return <UsersView profiles={profiles ?? []} />;
 }
@@ -38,7 +48,7 @@ export default function UsersPage() {
           Users
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Create employee accounts and review active roles.
+          Create employee accounts and see who has access to LedgerLock.
         </p>
       </div>
 
