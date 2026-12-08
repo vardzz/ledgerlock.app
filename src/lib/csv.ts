@@ -8,6 +8,7 @@ export type ReportCsvRow = {
   type: string;
   amountPesos: string;
   summary: string;
+  flagRisk?: "low" | "medium" | "high" | null;
 };
 
 export function escapeCsvCell(value: string | number | null | undefined): string {
