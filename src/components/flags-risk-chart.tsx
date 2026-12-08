@@ -20,7 +20,9 @@ export function FlagsRiskChart({
   return (
     <section className="rounded-[10px] border border-border bg-surface p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-text">Flags by risk</h2>
+        <h2 className="text-lg font-semibold leading-tight text-text">
+          Flags by risk
+        </h2>
         <Link
           href="/flags"
           className="text-xs text-muted underline-offset-4 hover:text-text hover:underline"

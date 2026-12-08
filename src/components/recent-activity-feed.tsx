@@ -19,7 +19,9 @@ export function RecentActivityFeed({
   return (
     <section className="rounded-[10px] border border-border bg-surface p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-text">Recent activity</h2>
+        <h2 className="text-lg font-semibold leading-tight text-text">
+          Recent activity
+        </h2>
         <Link
           href="/audit"
           className="text-xs text-muted underline-offset-4 hover:text-text hover:underline"
