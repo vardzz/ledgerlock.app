@@ -11,7 +11,15 @@ export const signupSchema = z.object({
     .trim()
     .min(2, "Full name must be at least 2 characters.")
     .max(100, "Full name is too long."),
-  email: z.string().trim().email("Enter a valid email address."),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid email address.")
+    .refine(
+      (val) => val.endsWith("@gmail.com"),
+      "Email must be a valid @gmail.com address.",
+    ),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters.")

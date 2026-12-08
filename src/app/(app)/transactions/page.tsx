@@ -62,7 +62,12 @@ async function TransactionsContent({
     query = query.eq("tx_date", date);
   }
   if (q) {
-    query = query.or(`description.ilike.%${q}%,category.ilike.%${q}%`);
+    const safeQ = q.replace(/[,()*.%\\]/g, "").trim();
+    if (safeQ) {
+      query = query.or(
+        `description.ilike.%${safeQ}%,category.ilike.%${safeQ}%`,
+      );
+    }
   }
 
   const { data } = await query;

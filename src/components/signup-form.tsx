@@ -55,7 +55,7 @@ export function SignupForm() {
             type="email"
             autoComplete="email"
             required
-            placeholder="you@company.com"
+            placeholder="you@gmail.com"
             className="h-10 w-full rounded-[6px] border border-[#262626] bg-[#141414] pl-10 pr-3.5 text-[13px] text-[#ededed] placeholder:text-[#5c5c5c] transition-colors duration-150 focus:border-[#3b3b3b] focus:outline-2 focus:outline-offset-2 focus:outline-[#3b3b3b]"
           />
         </div>

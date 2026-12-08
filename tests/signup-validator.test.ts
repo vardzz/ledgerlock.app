@@ -2,20 +2,31 @@ import { describe, expect, it } from "vitest";
 import { signupSchema } from "@/lib/validators";
 
 describe("signupSchema", () => {
-  it("accepts valid signup details", () => {
+  it("accepts valid @gmail.com signup details and normalizes email case", () => {
     const result = signupSchema.safeParse({
       fullName: "Maria Santos",
-      email: "maria@company.com",
+      email: "Vardz@Gmail.com",
       password: "Password123!",
     });
     expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.email).toBe("vardz@gmail.com");
+    }
   });
 
-  it("rejects short names, invalid emails, and weak passwords", () => {
+  it("rejects non-@gmail.com emails, short names, and weak passwords", () => {
+    expect(
+      signupSchema.safeParse({
+        fullName: "Maria Santos",
+        email: "maria@company.com",
+        password: "Password123!",
+      }).success,
+    ).toBe(false);
+
     expect(
       signupSchema.safeParse({
         fullName: "A",
-        email: "maria@company.com",
+        email: "vardz@gmail.com",
         password: "Password123!",
       }).success,
     ).toBe(false);
@@ -31,7 +42,7 @@ describe("signupSchema", () => {
     expect(
       signupSchema.safeParse({
         fullName: "Maria Santos",
-        email: "maria@company.com",
+        email: "vardz@gmail.com",
         password: "short",
       }).success,
     ).toBe(false);

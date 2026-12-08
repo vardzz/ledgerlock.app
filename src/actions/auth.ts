@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, signupSchema } from "@/lib/validators";
 
@@ -65,31 +66,43 @@ export async function signUp(
     };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      data: {
+  const adminClient = createAdminClient();
+  const { data: created, error: createError } =
+    await adminClient.auth.admin.createUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      email_confirm: true,
+      user_metadata: {
         full_name: parsed.data.fullName,
       },
-    },
-  });
+    });
 
-  if (error || !data.user) {
+  if (createError || !created.user) {
     return {
-      error: error?.message ?? "Could not create account. Please try again.",
+      error:
+        createError?.message ?? "Could not create account. Please try again.",
     };
   }
 
-  if (data.session) {
-    redirect("/transactions");
+  await adminClient.from("profiles").upsert({
+    id: created.user.id,
+    full_name: parsed.data.fullName,
+    role: "employee",
+  });
+
+  const supabase = await createClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+
+  if (signInError) {
+    return {
+      error: "Account created, please sign in with your new credentials.",
+    };
   }
 
-  return {
-    successMessage:
-      "Account created. Check your email to confirm before signing in.",
-  };
+  redirect("/transactions");
 }
 
 export async function signOut() {
