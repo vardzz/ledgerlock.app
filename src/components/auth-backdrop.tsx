@@ -4,7 +4,7 @@ export function AuthBackdrop() {
       aria-hidden="true"
       viewBox="0 0 1440 900"
       preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
     >
       <defs>
         <linearGradient id="bgSheen" x1="0%" y1="0%" x2="100%" y2="100%">
