@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,12 +10,14 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Plus,
   ReceiptText,
   ScrollText,
   Users,
   X,
 } from "lucide-react";
 import { signOut } from "@/actions/auth";
+import { TransactionModal } from "@/components/transaction-modal";
 import type { Profile } from "@/types/database";
 
 type NavItem = {
@@ -43,6 +45,18 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.adminOnly || profile.role === "admin",
@@ -63,8 +77,9 @@ export function AppShell({
           <Link
             key={item.href}
             href={item.href}
+            aria-current={active ? "page" : undefined}
             onClick={() => setMobileOpen(false)}
-            className={`flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong ${
+            className={`flex h-11 items-center gap-2.5 rounded-[8px] px-3 text-sm transition-colors duration-150 md:h-9 ${
               active
                 ? "bg-button font-medium text-text"
                 : "text-muted hover:bg-raised hover:text-text"
@@ -86,8 +101,9 @@ export function AppShell({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            title={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-button text-text md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-button text-text transition-colors duration-150 hover:bg-raised md:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" strokeWidth={1.5} />
@@ -99,7 +115,7 @@ export function AppShell({
           <Link
             href={profile.role === "admin" ? "/dashboard" : "/transactions"}
             aria-label="LedgerLock home"
-            className="relative block h-8 w-[128px] overflow-hidden"
+            className="relative block h-8 w-[128px] overflow-hidden rounded-[6px]"
           >
             <Image
               src="/ledgerlock-logo.png"
@@ -117,16 +133,29 @@ export function AppShell({
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setQuickAddOpen(true)}
+            title="Add a new transaction"
+            aria-label="Add transaction"
+            className="flex h-11 items-center gap-1.5 rounded-[6px] bg-primary px-3 text-xs font-medium text-primary-text transition-opacity duration-150 hover:opacity-90 md:h-9"
+          >
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
+            <span className="hidden sm:inline">Add transaction</span>
+          </button>
+
           <div className="hidden text-right sm:block">
             <p className="text-sm leading-tight text-text">{profile.full_name}</p>
             <p className="text-xs capitalize text-muted">{profile.role}</p>
           </div>
+
           <form action={signOut}>
             <button
               type="submit"
               aria-label="Sign out"
-              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[6px] bg-button px-3 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong"
+              title="Sign out"
+              className="flex h-11 items-center gap-1.5 rounded-[6px] bg-button px-3 text-xs font-medium text-text transition-colors duration-150 hover:bg-raised md:h-9"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} />
               <span className="hidden sm:inline">Sign out</span>
@@ -157,6 +186,12 @@ export function AppShell({
           <div className="mx-auto max-w-[1200px]">{children}</div>
         </main>
       </div>
+
+      <TransactionModal
+        key={quickAddOpen ? "quick-add-open" : "quick-add-closed"}
+        open={quickAddOpen}
+        onClose={() => setQuickAddOpen(false)}
+      />
     </div>
   );
 }
