@@ -73,12 +73,15 @@ async function DashboardContent() {
 
   let totalIncomeCentavos = 0;
   let totalExpensesCentavos = 0;
+  let totalAssetsCentavos = 0;
+  let totalLiabilitiesCentavos = 0;
+  let totalEquityCentavos = 0;
   for (const tx of activeTxs ?? []) {
-    if (tx.type === "income") {
-      totalIncomeCentavos += tx.amount;
-    } else {
-      totalExpensesCentavos += tx.amount;
-    }
+    if (tx.type === "income") totalIncomeCentavos += tx.amount;
+    else if (tx.type === "expense") totalExpensesCentavos += tx.amount;
+    else if (tx.type === "asset") totalAssetsCentavos += tx.amount;
+    else if (tx.type === "liability") totalLiabilitiesCentavos += tx.amount;
+    else if (tx.type === "equity") totalEquityCentavos += tx.amount;
   }
 
   let openFlagsCount = 0;
@@ -144,6 +147,9 @@ async function DashboardContent() {
       <DashboardStats
         totalIncomeCentavos={totalIncomeCentavos}
         totalExpensesCentavos={totalExpensesCentavos}
+        totalAssetsCentavos={totalAssetsCentavos}
+        totalLiabilitiesCentavos={totalLiabilitiesCentavos}
+        totalEquityCentavos={totalEquityCentavos}
         openFlagsCount={openFlagsCount}
         changesThisWeekCount={weekChangesCount ?? 0}
       />
