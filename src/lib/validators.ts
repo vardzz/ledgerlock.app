@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TX_TYPES } from "@/lib/tx-types";
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
@@ -40,8 +41,8 @@ export const createEmployeeSchema = z.object({
 });
 
 export const transactionSchema = z.object({
-  type: z.enum(["income", "expense"], {
-    message: "Select income or expense.",
+  type: z.enum(TX_TYPES, {
+    message: "Select a valid entry type.",
   }),
   description: z
     .string()
