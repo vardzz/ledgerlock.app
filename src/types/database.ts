@@ -203,7 +203,7 @@ export type Database = {
       audit_action: "create" | "update" | "delete";
       flag_status: "open" | "reviewed" | "dismissed";
       risk_level: "low" | "medium" | "high";
-      tx_type: "income" | "expense";
+      tx_type: "income" | "expense" | "asset" | "liability" | "equity";
       user_role: "admin" | "employee";
     };
     CompositeTypes: {
