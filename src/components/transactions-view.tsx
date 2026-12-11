@@ -16,7 +16,7 @@ import { DeleteTransactionModal } from "@/components/delete-transaction-modal";
 import { TransactionModal } from "@/components/transaction-modal";
 import { TransactionsToolbar } from "@/components/transactions-toolbar";
 import { formatTxDate } from "@/lib/dates";
-import { formatPeso } from "@/lib/money";
+import { formatTxAmount, TX_TYPE_META } from "@/lib/tx-types";
 import type { Profile, RiskLevel, Transaction } from "@/types/database";
 
 export type TransactionRow = Transaction & {
@@ -181,7 +181,6 @@ export function TransactionsView({
               const canModify =
                 !tx.is_deleted &&
                 (profile.role === "admin" || tx.created_by === profile.id);
-              const sign = tx.type === "income" ? "+" : "−";
               const flagStyle = tx.flag_risk
                 ? FLAG_ROW_STYLES[tx.flag_risk]
                 : null;
@@ -201,12 +200,12 @@ export function TransactionsView({
                         {tx.description}
                       </p>
                       <p className="mt-0.5 text-xs text-muted">
-                        {formatTxDate(tx.tx_date)} · {tx.category ?? "Uncategorized"}
+                        {formatTxDate(tx.tx_date)} · {TX_TYPE_META[tx.type].label} ·{" "}
+                        {tx.category ?? "Uncategorized"}
                       </p>
                     </div>
                     <p className="shrink-0 font-mono text-sm font-semibold tabular-nums text-text">
-                      {sign}
-                      {formatPeso(tx.amount)}
+                      {formatTxAmount(tx.type, tx.amount)}
                     </p>
                   </div>
 
@@ -260,6 +259,7 @@ export function TransactionsView({
                     </button>
                   </th>
                   <th className="px-4 py-3">Description</th>
+                  <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Category</th>
                   <th className="px-4 py-3 text-right">
                     <button
@@ -282,7 +282,6 @@ export function TransactionsView({
                   const canModify =
                     !tx.is_deleted &&
                     (profile.role === "admin" || tx.created_by === profile.id);
-                  const sign = tx.type === "income" ? "+" : "−";
                   const flagStyle = tx.flag_risk
                     ? FLAG_ROW_STYLES[tx.flag_risk]
                     : null;
@@ -303,11 +302,13 @@ export function TransactionsView({
                         {tx.description}
                       </td>
                       <td className="whitespace-nowrap px-4 text-muted">
+                        {TX_TYPE_META[tx.type].label}
+                      </td>
+                      <td className="whitespace-nowrap px-4 text-muted">
                         {tx.category ?? "—"}
                       </td>
                       <td className="whitespace-nowrap px-4 text-right font-mono tabular-nums text-text">
-                        {sign}
-                        {formatPeso(tx.amount)}
+                        {formatTxAmount(tx.type, tx.amount)}
                       </td>
                       <td className="whitespace-nowrap px-4 text-muted">
                         {tx.creator_name}

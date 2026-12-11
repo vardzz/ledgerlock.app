@@ -7,6 +7,7 @@ import {
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { isTxType } from "@/lib/tx-types";
 import type { RiskLevel } from "@/types/database";
 
 type SearchParams = {
@@ -53,7 +54,7 @@ async function TransactionsContent({
   ]);
 
   const q = params.q?.trim() ?? "";
-  const type = params.type === "income" || params.type === "expense" ? params.type : "";
+  const type = isTxType(params.type) ? params.type : "";
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : "";
 
   let query = supabase

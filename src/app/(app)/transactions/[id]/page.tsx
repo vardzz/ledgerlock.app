@@ -6,7 +6,7 @@ import { AuditTimeline, type AuditEntryRow } from "@/components/audit-timeline";
 import { TransactionDetailActions } from "@/components/transaction-detail-actions";
 import { requireUser } from "@/lib/auth";
 import { formatManilaDateTime, formatTxDate } from "@/lib/dates";
-import { formatPeso } from "@/lib/money";
+import { formatTxAmount, TX_TYPE_META } from "@/lib/tx-types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { transactionIdSchema } from "@/lib/validators";
@@ -90,7 +90,6 @@ async function TransactionDetailContent({
 
   const creator = tx.creator as { full_name: string } | null;
   const updater = tx.updater as { full_name: string } | null;
-  const sign = tx.type === "income" ? "+" : "−";
   const canModify =
     !tx.is_deleted &&
     (profile.role === "admin" || tx.created_by === profile.id);
@@ -135,8 +134,8 @@ async function TransactionDetailContent({
                   Deleted
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-full border border-border bg-sunken px-2 py-1 text-xs capitalize leading-none text-muted">
-                  {tx.type}
+                <span className="inline-flex items-center rounded-full border border-border bg-sunken px-2 py-1 text-xs leading-none text-muted">
+                  {TX_TYPE_META[tx.type].label}
                 </span>
               )}
             </div>
@@ -146,8 +145,7 @@ async function TransactionDetailContent({
           <div className="flex flex-wrap items-center gap-4">
             <div className="text-right">
               <p className="font-mono text-2xl font-semibold tabular-nums text-text">
-                {sign}
-                {formatPeso(tx.amount)}
+                {formatTxAmount(tx.type, tx.amount)}
               </p>
               <p className="mt-1 text-xs text-muted">Version {tx.version}</p>
             </div>
