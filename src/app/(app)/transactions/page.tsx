@@ -83,6 +83,7 @@ async function TransactionsContent({
   const { data, error } = await query;
 
   if (error) {
+    console.error("Failed to load transactions:", error.message);
     return (
       <ErrorState
         title="Could not load transactions"
