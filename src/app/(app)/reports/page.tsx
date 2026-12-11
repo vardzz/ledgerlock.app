@@ -93,9 +93,15 @@ async function ReportsContent({
 
   let totalIncomeCentavos = 0;
   let totalExpensesCentavos = 0;
+  let totalAssetsCentavos = 0;
+  let totalLiabilitiesCentavos = 0;
+  let totalEquityCentavos = 0;
   for (const tx of txs ?? []) {
     if (tx.type === "income") totalIncomeCentavos += tx.amount;
-    else totalExpensesCentavos += tx.amount;
+    else if (tx.type === "expense") totalExpensesCentavos += tx.amount;
+    else if (tx.type === "asset") totalAssetsCentavos += tx.amount;
+    else if (tx.type === "liability") totalLiabilitiesCentavos += tx.amount;
+    else if (tx.type === "equity") totalEquityCentavos += tx.amount;
   }
 
   const profileMap = new Map<string, string>();
@@ -143,6 +149,9 @@ async function ReportsContent({
   const summary: ReportSummary = {
     totalIncomeCentavos,
     totalExpensesCentavos,
+    totalAssetsCentavos,
+    totalLiabilitiesCentavos,
+    totalEquityCentavos,
     auditCount: rows.length,
     openFlagsCount,
   };

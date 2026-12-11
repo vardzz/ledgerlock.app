@@ -13,11 +13,15 @@ import {
 import { useToast } from "@/components/toast-provider";
 import { buildAuditReportCsv, type ReportCsvRow } from "@/lib/csv";
 import { formatPeso } from "@/lib/money";
+import { isTxType, TX_TYPE_META } from "@/lib/tx-types";
 import type { RiskLevel } from "@/types/database";
 
 export type ReportSummary = {
   totalIncomeCentavos: number;
   totalExpensesCentavos: number;
+  totalAssetsCentavos: number;
+  totalLiabilitiesCentavos: number;
+  totalEquityCentavos: number;
   auditCount: number;
   openFlagsCount: number;
 };
@@ -121,6 +125,21 @@ export function ReportsView({
     },
   ];
 
+  const balanceCards = [
+    {
+      label: "Assets in range",
+      value: formatPeso(summary.totalAssetsCentavos),
+    },
+    {
+      label: "Liabilities in range",
+      value: formatPeso(summary.totalLiabilitiesCentavos),
+    },
+    {
+      label: "Equity in range",
+      value: formatPeso(summary.totalEquityCentavos),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -191,6 +210,20 @@ export function ReportsView({
         ))}
       </div>
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {balanceCards.map((card) => (
+          <section
+            key={card.label}
+            className="rounded-[10px] border border-border bg-surface p-5"
+          >
+            <p className="text-xs font-medium text-muted">{card.label}</p>
+            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-text">
+              {card.value}
+            </p>
+          </section>
+        ))}
+      </div>
+
       {/* Color & badge legend */}
       <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-border bg-surface px-4 py-2.5 text-xs text-muted">
         <span className="font-medium text-text">Legend:</span>
@@ -231,7 +264,7 @@ export function ReportsView({
             </thead>
             <tbody>
               {rows.map((row) => {
-                const sign = row.type === "income" ? "+" : "−";
+                const sign = isTxType(row.type) ? TX_TYPE_META[row.type].sign : "";
                 const badge = ACTION_BADGE[row.action] ?? {
                   label: row.action,
                   className: "border-border bg-surface text-muted",
