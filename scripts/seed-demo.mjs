@@ -311,7 +311,7 @@ async function main() {
 
   // 7. Asset, Liability, and Equity baseline entries
   if (!existingDescriptions.has("Cash Register Float")) {
-    await supabase.from("transactions").insert({
+    const { error } = await supabase.from("transactions").insert({
       type: "asset",
       description: "Cash Register Float",
       amount: 1_500_000, // ₱15,000.00
@@ -319,10 +319,15 @@ async function main() {
       tx_date: "2026-12-01",
       created_by: empA.id,
     });
+    if (error) {
+      throw new Error(
+        `Failed to insert asset entry (${error.message}). Run supabase/migrations/005_tx_type_accounting.sql in Supabase SQL Editor first.`,
+      );
+    }
   }
 
   if (!existingDescriptions.has("Supplier Payable — ABC Corp")) {
-    await supabase.from("transactions").insert({
+    const { error } = await supabase.from("transactions").insert({
       type: "liability",
       description: "Supplier Payable — ABC Corp",
       amount: 1_200_000, // ₱12,000.00
@@ -330,10 +335,15 @@ async function main() {
       tx_date: "2026-12-03",
       created_by: empA.id,
     });
+    if (error) {
+      throw new Error(
+        `Failed to insert liability entry (${error.message}). Run supabase/migrations/005_tx_type_accounting.sql in Supabase SQL Editor first.`,
+      );
+    }
   }
 
   if (!existingDescriptions.has("Owner Capital Contribution")) {
-    await supabase.from("transactions").insert({
+    const { error } = await supabase.from("transactions").insert({
       type: "equity",
       description: "Owner Capital Contribution",
       amount: 10_000_000, // ₱100,000.00
@@ -341,6 +351,11 @@ async function main() {
       tx_date: "2026-12-01",
       created_by: empA.id,
     });
+    if (error) {
+      throw new Error(
+        `Failed to insert equity entry (${error.message}). Run supabase/migrations/005_tx_type_accounting.sql in Supabase SQL Editor first.`,
+      );
+    }
   }
 
   // Run detector across all audit_logs and insert missing flags
