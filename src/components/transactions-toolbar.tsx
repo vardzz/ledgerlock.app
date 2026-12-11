@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search, X } from "lucide-react";
+import { TX_TYPE_META, TX_TYPES } from "@/lib/tx-types";
 
 export function TransactionsToolbar({
   initialQuery,
@@ -67,8 +68,11 @@ export function TransactionsToolbar({
           className="h-11 rounded-[6px] border border-border bg-input px-3 text-sm text-text md:h-9"
         >
           <option value="">All types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
+          {TX_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {TX_TYPE_META[t].label}
+            </option>
+          ))}
         </select>
 
         <input

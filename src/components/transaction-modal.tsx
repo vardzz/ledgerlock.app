@@ -9,7 +9,8 @@ import {
 } from "@/actions/transactions";
 import { useToast } from "@/components/toast-provider";
 import { todayManilaDate } from "@/lib/dates";
-import type { Transaction } from "@/types/database";
+import { isTxType, TX_TYPE_META, TX_TYPES } from "@/lib/tx-types";
+import type { Transaction, TxType } from "@/types/database";
 
 const LAST_CATEGORY_KEY = "ledgerlock:lastCategory";
 const initialState: TransactionActionState = {};
@@ -49,7 +50,7 @@ export function TransactionModal({
   const [state, formAction, isPending] = useActionState(action, initialState);
   const { showToast } = useToast();
 
-  const [type, setType] = useState<"income" | "expense">(
+  const [type, setType] = useState<TxType>(
     transaction?.type ?? "expense",
   );
   const [txDate, setTxDate] = useState(
@@ -225,13 +226,16 @@ export function TransactionModal({
                 id="tx-type"
                 name="type"
                 value={type}
-                onChange={(e) =>
-                  setType(e.target.value === "income" ? "income" : "expense")
-                }
+                onChange={(e) => {
+                  if (isTxType(e.target.value)) setType(e.target.value);
+                }}
                 className="h-11 w-full rounded-[6px] border border-border bg-input px-3 text-sm text-text md:h-9"
               >
-                <option value="expense">Expense (money out)</option>
-                <option value="income">Income (money in)</option>
+                {TX_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {TX_TYPE_META[t].optionLabel}
+                  </option>
+                ))}
               </select>
             </div>
 
