@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatPeso, toCentavos } from "@/lib/money";
+import { formatTxAmount, TX_TYPES } from "@/lib/tx-types";
 import { transactionSchema } from "@/lib/validators";
 
 describe("money utilities", () => {
@@ -61,5 +62,24 @@ describe("transactionSchema", () => {
         txDate: "2026-12-04",
       }).success,
     ).toBe(false);
+  });
+
+  it("accepts all 5 accounting types and formats signs properly", () => {
+    for (const type of TX_TYPES) {
+      expect(
+        transactionSchema.safeParse({
+          type,
+          description: `Sample ${type}`,
+          amountPesos: "1500.00",
+          txDate: "2026-12-08",
+        }).success,
+      ).toBe(true);
+    }
+
+    expect(formatTxAmount("income", 500000)).toBe("+₱5,000.00");
+    expect(formatTxAmount("expense", 500000)).toBe("−₱5,000.00");
+    expect(formatTxAmount("asset", 500000)).toBe("₱5,000.00");
+    expect(formatTxAmount("liability", 500000)).toBe("₱5,000.00");
+    expect(formatTxAmount("equity", 500000)).toBe("₱5,000.00");
   });
 });
