@@ -42,19 +42,19 @@ const USERS = [
   {
     email: "admin@ledgerlock.local",
     password: "Password123!",
-    fullName: "Admin User",
+    fullName: "Elena Reyes",
     role: "admin",
   },
   {
     email: "employee1@ledgerlock.local",
     password: "Password123!",
-    fullName: "Employee A",
+    fullName: "Marco Santos",
     role: "employee",
   },
   {
     email: "employee2@ledgerlock.local",
     password: "Password123!",
-    fullName: "Employee B",
+    fullName: "Carlo Mendoza",
     role: "employee",
   },
 ];

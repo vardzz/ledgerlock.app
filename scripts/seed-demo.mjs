@@ -151,11 +151,12 @@ async function main() {
   }
 
   const empA =
-    profiles.find((p) => p.full_name === "Employee A") ??
+    profiles.find((p) => p.full_name === "Marco Santos") ??
     profiles.find((p) => p.role === "employee") ??
     profiles[0];
   const empB =
-    profiles.find((p) => p.full_name === "Employee B") ??
+    profiles.find((p) => p.full_name === "Carlo Mendoza") ??
+    profiles.find((p) => p.id !== empA.id && p.role === "employee") ??
     profiles.find((p) => p.id !== empA.id) ??
     empA;
 
