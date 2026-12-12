@@ -93,20 +93,34 @@ async function TransactionsContent({
   }
 
   const txIds = (data ?? []).map((tx) => tx.id);
-  const flagRiskMap = new Map<string, RiskLevel>();
-  if (txIds.length > 0 && profile.role === "admin") {
-    const admin = createAdminClient();
-    const { data: openFlags } = await admin
-      .from("flags")
-      .select("transaction_id, risk")
-      .in("transaction_id", txIds)
-      .eq("status", "open");
+  const creatorIds = Array.from(new Set((data ?? []).map((tx) => tx.created_by)));
+  const admin = createAdminClient();
 
-    for (const f of openFlags ?? []) {
-      const prev = flagRiskMap.get(f.transaction_id);
-      if (!prev || RISK_PRIORITY[f.risk] > RISK_PRIORITY[prev]) {
-        flagRiskMap.set(f.transaction_id, f.risk);
-      }
+  const [creatorProfilesRes, openFlagsRes] = await Promise.all([
+    creatorIds.length > 0
+      ? admin.from("profiles").select("id, full_name").in("id", creatorIds)
+      : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }> }),
+    txIds.length > 0 && profile.role === "admin"
+      ? admin
+          .from("flags")
+          .select("transaction_id, risk")
+          .in("transaction_id", txIds)
+          .eq("status", "open")
+      : Promise.resolve({
+          data: [] as Array<{ transaction_id: string; risk: RiskLevel }>,
+        }),
+  ]);
+
+  const creatorNameMap = new Map<string, string>();
+  for (const p of creatorProfilesRes.data ?? []) {
+    creatorNameMap.set(p.id, p.full_name);
+  }
+
+  const flagRiskMap = new Map<string, RiskLevel>();
+  for (const f of openFlagsRes.data ?? []) {
+    const prev = flagRiskMap.get(f.transaction_id);
+    if (!prev || RISK_PRIORITY[f.risk] > RISK_PRIORITY[prev]) {
+      flagRiskMap.set(f.transaction_id, f.risk);
     }
   }
 
@@ -116,7 +130,8 @@ async function TransactionsContent({
     void _ignored;
     return {
       ...tx,
-      creator_name: creator?.full_name ?? "Unknown",
+      creator_name:
+        creator?.full_name ?? creatorNameMap.get(tx.created_by) ?? "Unknown",
       flag_risk: flagRiskMap.get(tx.id) ?? null,
     };
   });

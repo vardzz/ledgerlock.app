@@ -63,7 +63,13 @@ async function TransactionDetailContent({
       : Promise.resolve({ data: [] as Array<{ audit_seq: number; risk: RiskLevel; status: string }> }),
   ]);
 
-  const userIds = Array.from(new Set((logs ?? []).map((l) => l.user_id)));
+  const userIds = Array.from(
+    new Set([
+      ...(logs ?? []).map((l) => l.user_id),
+      tx.created_by,
+      ...(tx.updated_by ? [tx.updated_by] : []),
+    ]),
+  );
   const profileMap = new Map<string, string>();
   if (userIds.length > 0) {
     const { data: actors } = await admin
@@ -90,6 +96,11 @@ async function TransactionDetailContent({
 
   const creator = tx.creator as { full_name: string } | null;
   const updater = tx.updater as { full_name: string } | null;
+  const creatorName =
+    creator?.full_name ?? profileMap.get(tx.created_by) ?? "Unknown";
+  const updaterName =
+    updater?.full_name ??
+    (tx.updated_by ? profileMap.get(tx.updated_by) : undefined);
   const canModify =
     !tx.is_deleted &&
     (profile.role === "admin" || tx.created_by === profile.id);
@@ -164,15 +175,13 @@ async function TransactionDetailContent({
           </div>
           <div>
             <dt className="text-xs font-medium text-muted">Recorded by</dt>
-            <dd className="mt-1 text-text">
-              {creator?.full_name ?? "Unknown"}
-            </dd>
+            <dd className="mt-1 text-text">{creatorName}</dd>
           </div>
           <div>
             <dt className="text-xs font-medium text-muted">Last updated</dt>
             <dd className="mt-1 text-text">
-              {updater?.full_name
-                ? `${updater.full_name} · ${formatManilaDateTime(tx.updated_at)}`
+              {updaterName
+                ? `${updaterName} · ${formatManilaDateTime(tx.updated_at)}`
                 : formatManilaDateTime(tx.updated_at)}
             </dd>
           </div>
